@@ -157,15 +157,12 @@ def chat():
 
 @app.route("/test-chat")
 def test_chat():
-    try:
-        res = requests.post(
-            "http://127.0.0.1:5000/chat",
-            json={"message": "hello, what services do you offer?"},
-            timeout=20,
-        )
-        return jsonify(res.json())
-    except Exception as e:
-        return jsonify({"error": str(e)})
+    reply = ask_groq("hello, what services do you offer?")
+    if not reply:
+        reply = ask_gemini("hello, what services do you offer?")
+    if not reply:
+        reply = "Sorry, I'm having trouble responding right now. Please email marufill967@gmail.com."
+    return jsonify({"reply": reply})
 
 
 if __name__ == "__main__":
