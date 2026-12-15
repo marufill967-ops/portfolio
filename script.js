@@ -28,89 +28,63 @@ function addMsg(text, isUser = false) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-// ---------- SMART BOT REPLY ----------
-function getBotReply(msg) {
-  const q = msg.toLowerCase().trim();
+// ---------- LIVE AI BACKEND (Render) ----------
+const AI_BACKEND_URL = "https://portfolio-1u1r.onrender.com/chat";
 
-  // Greeting
-  if (/^(hi|hello|hey|salam|assalam|good morning|good evening)/.test(q)) {
-    return 'Hello! 👋 I\'m Maruf\'s AI assistant. I can help you with <strong>services</strong>, <strong>pricing</strong>, <strong>automation</strong>, or how to <strong>hire</strong> Maruf. What would you like to know?';
+async function getBotReply(msg) {
+  try {
+    const res = await fetch(AI_BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (data && data.reply) return data.reply;
+    throw new Error("No reply field");
+  } catch (err) {
+    console.error("AI backend error:", err);
+    return fallbackReply(msg);
   }
-
-  // Services
-  if (q.includes('service') || q.includes('what do you') || q.includes('what can you') || q.includes('work') || q.includes('offer') || q.includes('help me')) {
-    return 'Maruf builds <strong>AI Chatbots & Lead Automation</strong>, <strong>Python Automation</strong>, <strong>Custom Web Apps</strong>, and provides <strong>monthly maintenance</strong>. Which one interests you?';
-  }
-
-  // Pricing
-  if (q.includes('price') || q.includes('cost') || q.includes('budget') || q.includes('rate') || q.includes('how much') || q.includes('charge')) {
-    return 'Projects usually start around <strong>$150–$800+</strong> depending on scope, with flexible monthly retainers too. Share your goal in the Contact form for a free quote!';
-  }
-
-  // ParcelShieldBD (only when asked)
-  if (q.includes('parcel') || q.includes('shield')) {
-    return '<strong>ParcelShieldBD</strong> is Maruf\'s Django SaaS for e-commerce — it checks courier delivery history, detects fake orders, and includes a Bangla AI sales chatbot. Live demo: <a href="https://maruf967.pythonanywhere.com" target="_blank" class="text-emerald-400 underline">maruf967.pythonanywhere.com</a>';
-  }
-
-  // Chatbot / AI
-  if (q.includes('chatbot') || q.includes('bot') || q.includes('ai')) {
-    return 'Maruf builds <strong>24/7 AI chatbots</strong> for websites, WhatsApp & Messenger — they answer FAQs, qualify leads, and book appointments automatically. Want a demo for your business?';
-  }
-
-  // Automation / Python
-  if (q.includes('python') || q.includes('automation') || q.includes('script') || q.includes('workflow')) {
-    return 'Maruf writes <strong>Python automations</strong> — API integrations, order syncing, invoice generation, and reporting — to eliminate repetitive manual work.';
-  }
-
-  // Web app / website
-  if (q.includes('web') || q.includes('website') || q.includes('app') || q.includes('dashboard') || q.includes('saas')) {
-    return 'Maruf builds fast, high-converting <strong>websites and SaaS dashboards</strong> tailored to your brand. What kind of project do you have in mind?';
-  }
-
-  // Time saving
-  if (q.includes('time') || q.includes('save') || q.includes('hour')) {
-    return 'Clients typically save <strong>20+ hours/week</strong> by automating lead capture, customer replies, and order workflows.';
-  }
-
-  // Contact / hire
-  if (q.includes('hire') || q.includes('contact') || q.includes('email') || q.includes('whatsapp') || q.includes('linkedin') || q.includes('call') || q.includes('meeting')) {
-    return 'Easy! Scroll to the <strong>Contact Form</strong> below, or email <strong>marufill967@gmail.com</strong> / message on LinkedIn or WhatsApp. Response within a few hours.';
-  }
-
-  // Demo
-  if (q.includes('demo') || q.includes('example') || q.includes('portfolio') || q.includes('project')) {
-    return 'You can test the live AI bot right here, or click the <strong>Featured Solutions</strong> cards above to run interactive demos (ParcelShieldBD, Booking Bot, Order Sync).';
-  }
-
-  // Thanks
-  if (q.includes('thank') || q.includes('thanks') || q.includes('great') || q.includes('nice')) {
-    return 'You\'re welcome! 😊 Anything else you\'d like to know about Maruf\'s services?';
-  }
-
-  // Bye
-  if (q.includes('bye') || q.includes('goodbye') || q.includes('see you')) {
-    return 'Thanks for stopping by! Feel free to reach out anytime via the Contact form. 👋';
-  }
-
-  // Fallback — polite, not robotic
-  return 'Good question! Could you tell me a bit more about what you need? I can help with <strong>services</strong>, <strong>pricing</strong>, <strong>chatbots</strong>, <strong>automation</strong>, or <strong>contact</strong> details.';
 }
 
-function handleSend() {
+// ---------- FALLBACK (if Render is asleep / offline) ----------
+function fallbackReply(msg) {
+  const q = msg.toLowerCase().trim();
+
+  if (/^(hi|hello|hey|salam|assalam|good morning|good evening)/.test(q)) {
+    return 'Hello! 👋 I\'m Maruf\'s AI assistant. The AI is waking up right now — please ask again in a few seconds, or email <strong>marufill967@gmail.com</strong>.';
+  }
+  if (q.includes('service') || q.includes('work') || q.includes('offer')) {
+    return 'Maruf builds <strong>AI Chatbots & Lead Automation</strong>, <strong>Python Automation</strong>, <strong>Custom Web Apps</strong>, and provides <strong>monthly maintenance</strong>.';
+  }
+  if (q.includes('price') || q.includes('cost') || q.includes('budget')) {
+    return 'Projects usually start around <strong>$150–$800+</strong>, with flexible monthly retainers too. Share your goal in the Contact form for a free quote!';
+  }
+  if (q.includes('parcel') || q.includes('shield')) {
+    return '<strong>ParcelShieldBD</strong> is Maruf\'s Django SaaS for e-commerce — courier risk checker with a Bangla AI chatbot. Live demo: <a href="https://maruf967.pythonanywhere.com" target="_blank" class="text-emerald-400 underline">maruf967.pythonanywhere.com</a>';
+  }
+  if (q.includes('contact') || q.includes('hire') || q.includes('email')) {
+    return 'Reach Maruf at <strong>marufill967@gmail.com</strong> or use the Contact form below.';
+  }
+  return 'Sorry, the AI is temporarily unavailable. Please email <strong>marufill967@gmail.com</strong> or try again in a few seconds.';
+}
+
+async function handleSend() {
   const text = chatInput.value.trim();
   if (!text) return;
   addMsg(text, true);
   chatInput.value = '';
-  // Typing indicator (optional feel)
+
   const typing = document.createElement('div');
   typing.className = 'bg-slate-800/80 text-slate-400 p-3 rounded-xl rounded-tl-none max-w-[85%] italic';
   typing.textContent = 'Typing...';
   chatMessages.appendChild(typing);
   chatMessages.scrollTop = chatMessages.scrollHeight;
-  setTimeout(() => {
-    typing.remove();
-    addMsg(getBotReply(text), false);
-  }, 500);
+
+  const reply = await getBotReply(text);
+  typing.remove();
+  addMsg(reply, false);
 }
 
 chatSend.addEventListener('click', handleSend);
