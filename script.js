@@ -28,24 +28,72 @@ function addMsg(text, isUser = false) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
+// ---------- SMART BOT REPLY ----------
 function getBotReply(msg) {
-  const q = msg.toLowerCase();
-  if (q.includes('service') || q.includes('work') || q.includes('do')) {
-    return 'I build <strong>AI Chatbots</strong>, <strong>Python Automations</strong>, and <strong>Custom Web Apps</strong>, plus ongoing monthly support.';
+  const q = msg.toLowerCase().trim();
+
+  // Greeting
+  if (/^(hi|hello|hey|salam|assalam|good morning|good evening)/.test(q)) {
+    return 'Hello! 👋 I\'m Maruf\'s AI assistant. I can help you with <strong>services</strong>, <strong>pricing</strong>, <strong>automation</strong>, or how to <strong>hire</strong> Maruf. What would you like to know?';
   }
-  if (q.includes('price') || q.includes('cost') || q.includes('budget')) {
-    return 'Projects depend on scope (typically $150–$800+ or flexible monthly retainers). Share your goal in the Contact form for a free quote!';
+
+  // Services
+  if (q.includes('service') || q.includes('what do you') || q.includes('what can you') || q.includes('work') || q.includes('offer') || q.includes('help me')) {
+    return 'Maruf builds <strong>AI Chatbots & Lead Automation</strong>, <strong>Python Automation</strong>, <strong>Custom Web Apps</strong>, and provides <strong>monthly maintenance</strong>. Which one interests you?';
   }
-  if (q.includes('parcel')) {
-    return '<strong>ParcelShieldBD</strong> is my SaaS tool that checks courier delivery history in real time to prevent fake e-commerce orders.';
+
+  // Pricing
+  if (q.includes('price') || q.includes('cost') || q.includes('budget') || q.includes('rate') || q.includes('how much') || q.includes('charge')) {
+    return 'Projects usually start around <strong>$150–$800+</strong> depending on scope, with flexible monthly retainers too. Share your goal in the Contact form for a free quote!';
   }
-  if (q.includes('hire') || q.includes('contact') || q.includes('email')) {
-    return 'Scroll down to the <strong>Contact Form</strong> or click Email/LinkedIn to message Amr Bil Maruf directly!';
+
+  // ParcelShieldBD (only when asked)
+  if (q.includes('parcel') || q.includes('shield')) {
+    return '<strong>ParcelShieldBD</strong> is Maruf\'s Django SaaS for e-commerce — it checks courier delivery history, detects fake orders, and includes a Bangla AI sales chatbot. Live demo: <a href="https://maruf967.pythonanywhere.com" target="_blank" class="text-emerald-400 underline">maruf967.pythonanywhere.com</a>';
   }
-  if (q.includes('hi') || q.includes('hello') || q.includes('hey')) {
-    return 'Hello! Ask me about <strong>services</strong>, <strong>pricing</strong>, <strong>ParcelShieldBD</strong>, or how to <strong>hire</strong> Maruf.';
+
+  // Chatbot / AI
+  if (q.includes('chatbot') || q.includes('bot') || q.includes('ai')) {
+    return 'Maruf builds <strong>24/7 AI chatbots</strong> for websites, WhatsApp & Messenger — they answer FAQs, qualify leads, and book appointments automatically. Want a demo for your business?';
   }
-  return 'Great question! Try asking about <strong>services</strong>, <strong>pricing</strong>, <strong>ParcelShieldBD</strong>, or click <strong>Hire Me</strong> above.';
+
+  // Automation / Python
+  if (q.includes('python') || q.includes('automation') || q.includes('script') || q.includes('workflow')) {
+    return 'Maruf writes <strong>Python automations</strong> — API integrations, order syncing, invoice generation, and reporting — to eliminate repetitive manual work.';
+  }
+
+  // Web app / website
+  if (q.includes('web') || q.includes('website') || q.includes('app') || q.includes('dashboard') || q.includes('saas')) {
+    return 'Maruf builds fast, high-converting <strong>websites and SaaS dashboards</strong> tailored to your brand. What kind of project do you have in mind?';
+  }
+
+  // Time saving
+  if (q.includes('time') || q.includes('save') || q.includes('hour')) {
+    return 'Clients typically save <strong>20+ hours/week</strong> by automating lead capture, customer replies, and order workflows.';
+  }
+
+  // Contact / hire
+  if (q.includes('hire') || q.includes('contact') || q.includes('email') || q.includes('whatsapp') || q.includes('linkedin') || q.includes('call') || q.includes('meeting')) {
+    return 'Easy! Scroll to the <strong>Contact Form</strong> below, or email <strong>marufill967@gmail.com</strong> / message on LinkedIn or WhatsApp. Response within a few hours.';
+  }
+
+  // Demo
+  if (q.includes('demo') || q.includes('example') || q.includes('portfolio') || q.includes('project')) {
+    return 'You can test the live AI bot right here, or click the <strong>Featured Solutions</strong> cards above to run interactive demos (ParcelShieldBD, Booking Bot, Order Sync).';
+  }
+
+  // Thanks
+  if (q.includes('thank') || q.includes('thanks') || q.includes('great') || q.includes('nice')) {
+    return 'You\'re welcome! 😊 Anything else you\'d like to know about Maruf\'s services?';
+  }
+
+  // Bye
+  if (q.includes('bye') || q.includes('goodbye') || q.includes('see you')) {
+    return 'Thanks for stopping by! Feel free to reach out anytime via the Contact form. 👋';
+  }
+
+  // Fallback — polite, not robotic
+  return 'Good question! Could you tell me a bit more about what you need? I can help with <strong>services</strong>, <strong>pricing</strong>, <strong>chatbots</strong>, <strong>automation</strong>, or <strong>contact</strong> details.';
 }
 
 function handleSend() {
@@ -53,7 +101,16 @@ function handleSend() {
   if (!text) return;
   addMsg(text, true);
   chatInput.value = '';
-  setTimeout(() => addMsg(getBotReply(text), false), 350);
+  // Typing indicator (optional feel)
+  const typing = document.createElement('div');
+  typing.className = 'bg-slate-800/80 text-slate-400 p-3 rounded-xl rounded-tl-none max-w-[85%] italic';
+  typing.textContent = 'Typing...';
+  chatMessages.appendChild(typing);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  setTimeout(() => {
+    typing.remove();
+    addMsg(getBotReply(text), false);
+  }, 500);
 }
 
 chatSend.addEventListener('click', handleSend);
